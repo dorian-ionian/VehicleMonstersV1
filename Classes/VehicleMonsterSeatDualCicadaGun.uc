@@ -1,0 +1,48 @@
+//=============================================================================
+// VehicleMonsterSeatDualCicadaGun - Dual Cicada gatling gun seat.
+//
+// Monster seat occupants NEVER eject (see VehicleMonsterSeatSideGun for the
+// full design notes). Wired into VehicleMonsterVehDualCicada via
+// PassengerWeapons.
+//=============================================================================
+class VehicleMonsterSeatDualCicadaGun extends ONSDualACGatlingGunPawn;
+
+//The seat entry (native possess) clears the gun's Instigator - re-assert
+//it AFTER entry so projectiles report the MAIN driver monster (a Monster
+//pawn with a controller -> InvasionPro scaling + kill credit work; a None
+//instigator spams "Accessed None 'Instigator'" on every shot).
+function KDriverEnter(Pawn P)
+{
+	Super.KDriverEnter(P);
+	if ( VehicleBase != None && VehicleBase.Driver != None )
+	{
+		Instigator = VehicleBase.Driver;
+		if ( Gun != None )
+			Gun.Instigator = VehicleBase.Driver;
+	}
+}
+
+function bool KDriverLeave(bool bForceLeave)
+{
+	if ( Driver != None && VehicleMonster(Driver) != None )
+	{
+		if ( bForceLeave )
+		{
+			if ( Controller != None )
+			{
+				Controller.Pawn = None;
+				Controller.Destroy();
+			}
+			if ( Driver != None && !Driver.bDeleteMe )
+				Driver.Destroy();
+			Driver = None;
+			Controller = None;
+		}
+		return false;
+	}
+	return Super.KDriverLeave(bForceLeave);
+}
+
+defaultproperties
+{
+}
