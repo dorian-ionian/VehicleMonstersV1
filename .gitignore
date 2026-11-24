@@ -2,3 +2,16 @@
 *.u.old
 *.uz2
 *.u.uz2
+# Compiled binaries and build output
+# Logs
+*.log
+# Ini backups (local safety copies)
+*.bak*
+# FTP / deploy credentials - NEVER commit these
+redirect_creds.txt
+# Windows junk
+Thumbs.db
+Desktop.ini
+# Editor
+*.sln
+*.user
