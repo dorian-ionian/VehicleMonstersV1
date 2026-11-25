@@ -35,6 +35,7 @@ var VehicleMonsterPRI MyPRI;            // fake PRI attached during entry (FortI
 var int VehicleSpawnTries;             // no fitting spot yet: retries before staying on foot
 var int SeatFillTries;                  // 2026-08-08: seat-fill retry counter (cap ~12)
 var int EntryFailTries;                 // failed driver entries into a freshly spawned vehicle (cap 3)
+var bool bWasDriving;                   // was seated in a vehicle at least once (escape safety net)
 //Driver look as names: replicated object refs resolve to None on a client
 //that has not loaded the package, so each side loads these itself.
 var string DriverMeshName;
@@ -632,6 +633,31 @@ function FillSeats()
 	}
 }
 
+
+//Escape safety net: a driver that was seated and is now on foot left its
+//vehicle by a path that skipped KDriverLeave. Kill it through Died so
+//Invasion's monster count (and the wave) is updated.
+function Tick(float DT)
+{
+	local Controller C;
+
+	Super.Tick(DT);
+
+	if ( Role != ROLE_Authority || bDeleteMe )
+		return;
+
+	if ( DrivenVehicle != None )
+	{
+		bWasDriving = true;
+		return;
+	}
+	if ( bWasDriving && Health > 0 )
+	{
+		C = Controller;
+		Health = 0;
+		Died(C, class'DamageType', Location);
+	}
+}
 
 //Kills all seat gunners silently when the vehicle dies (called from the
 //shells' Died before Super.Died). Gunners are NOT scored - the main driver
