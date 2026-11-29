@@ -62,6 +62,13 @@ function Died(Controller Killer, class<DamageType> damageType, vector HitLocatio
 
 	Super.Died(Killer, damageType, HitLocation);
 
+	//The wreck has no controller now, so the wave-end cull can't see it.
+	//If the stock death didn't finish (e.g. PreventDeath bailed), this
+	//timer removes it. The normal VehicleDestroyed path is slower than this,
+	//so it is not cut short.
+	if ( !bDeleteMe )
+		SetTimer(10.0, false);
+
 	//Clean up the monster's controller.
 	if ( C != None )
 	{
