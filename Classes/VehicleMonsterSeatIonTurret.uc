@@ -11,6 +11,14 @@ class VehicleMonsterSeatIonTurret extends ONSTankSecondaryTurretPawn_IonPlasma;
 //it AFTER entry so projectiles report the MAIN driver monster (a Monster
 //pawn with a controller -> InvasionPro scaling + kill credit work; a None
 //instigator spams "Accessed None 'Instigator'" on every shot).
+//Only monster gunners may take a seat (bots call TryToDrive too).
+function bool TryToDrive(Pawn P)
+{
+	if ( P == None || !P.IsA('VehicleMonster') )
+		return false;
+	return Super.TryToDrive(P);
+}
+
 function KDriverEnter(Pawn P)
 {
 	Super.KDriverEnter(P);
