@@ -187,12 +187,12 @@ function DriverDied()
 	Throttle = 0;
 	Steering = 0;
 	Rise = 0;
-	SetTimer(20.0, false);
+	SetTimer(0.1, false);
 }
 
 function Timer()
 {
-	//Wreck cleanup (DriverDied set a 20s one-shot timer).
+	//Wreck cleanup (DriverDied set a 0.1s one-shot timer).
 	Destroy();
 }
 
