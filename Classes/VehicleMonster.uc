@@ -746,11 +746,32 @@ simulated function ApplyDriverSkin()
 	{
 		LinkMesh(DriverMesh);
 		AssignInitialPose();
+		ResumeSeatedAnim();
 	}
 	if (DriverBodySkin != None)
 		Skins[0] = DriverBodySkin;
 	if (DriverFaceSkin != None)
 		Skins[1] = DriverFaceSkin;
+}
+
+//LinkMesh resets the animation state, so a relink while seated must loop
+//the seated pose again (mirrors Pawn.StartDriving).
+simulated function ResumeSeatedAnim()
+{
+	local name SeatAnim;
+
+	if (DrivenVehicle == None || !DrivenVehicle.bDrawDriverInTP)
+		return;
+	SeatAnim = DrivenVehicle.DriveAnim;
+	if (!HasAnim(SeatAnim))
+		SeatAnim = 'Vehicle_Driving';
+	if (HasAnim(SeatAnim))
+	{
+		bPhysicsAnimUpdate = false;
+		bWaitForAnim = false;
+		LoopAnim(SeatAnim);
+		SetAnimFrame(0.5);
+	}
 }
 
 //Replaces xPawn.PostNetReceive, which would Setup() the Jakob default.
