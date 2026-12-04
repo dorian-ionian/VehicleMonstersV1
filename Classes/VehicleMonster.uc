@@ -591,7 +591,16 @@ function FillSeats()
 		//KDriverEnter re-sets it via Super (harmless for a monster).
 		W.bNonHumanControl = false;
 
+		//Mid-game spawns get no controller (Pawn.PostBeginPlay only adds
+		//one at level startup), and the seat's TryToDrive needs one. The
+		//controller moves onto the seat on entry, as the driver's does.
 		GC = G.Controller;
+		if(GC == None && G.ControllerClass != None)
+		{
+			GC = Spawn(G.ControllerClass);
+			if(GC != None)
+				GC.Possess(G);
+		}
 		if(GC != None)
 		{
 			GC.bIsPlayer = true;   // TryToDrive gate (same trick as the driver)
