@@ -46,6 +46,8 @@ var bool bHasVehiclePathNodes; // map has Road/Hover/FlyingPathNode
 var float RoamTimer;        // time the current roam dest was picked
 var float LastRoamMove;     // last time the vehicle moved while roaming
 var float WaterTime;         // seconds a wheeled craft has been submerged
+var config bool bDebugLeviathanLog; // log Leviathan height above ground every 3s
+var float LastLeviLog;
 //v18 xBot-inspired driving: bots' native MoveToward RAMPS throttle/steering
 //toward their targets instead of snapping them - raw per-tick snaps are what
 //made our manual driving look jerky/robotic next to xbots.
@@ -328,6 +330,9 @@ function Tick(float DeltaTime)
 	local Actor Dest;
 	local vector SteerTarget;
 	local NavigationPoint N;
+	local Actor FloorHit;
+	local vector FloorHL, FloorHN;
+	local float GroundZ;
 
 	Super.Tick(DeltaTime);
 
@@ -336,6 +341,16 @@ function Tick(float DeltaTime)
 
 	V = Vehicle(Pawn);
 	Speed = VSize(V.Velocity);
+
+	if ( bDebugLeviathanLog && V.IsA('ONSMobileAssaultStation') && Level.TimeSeconds - LastLeviLog > 3.0 )
+	{
+		LastLeviLog = Level.TimeSeconds;
+		GroundZ = V.Location.Z - 99999;
+		FloorHit = Trace(FloorHL, FloorHN, V.Location - vect(0,0,5000), V.Location, false);
+		if ( FloorHit != None )
+			GroundZ = FloorHL.Z;
+		Log("LEVIATHAN_ALT z="$V.Location.Z$" groundZ="$GroundZ$" gap="$(V.Location.Z - GroundZ)$" speed="$Speed$" phys="$V.Physics$" state="$V.GetStateName()$" driver="$V.Driver);
+	}
 
 	//TEST PARKED MODE: the test mutator parks the 6 wheeled monsters in a
 	//row so they can be inspected side by side. Idle the vehicle - zero
