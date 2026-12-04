@@ -1062,6 +1062,13 @@ function WanderOrCamp(bool bMayCrouch)
 }
 
 //Dodge warnings call Monster(Pawn) - skip entirely while driving.
+function HearNoise(float Loudness, Actor NoiseMaker)
+{
+	if (NoiseMaker == None)
+		return;
+	Super.HearNoise(Loudness, NoiseMaker);
+}
+
 function ReceiveWarning(Pawn shooter, float projSpeed, vector FireDir)
 {
 	if ( IsDriving() )
