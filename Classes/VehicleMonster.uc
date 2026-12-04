@@ -34,6 +34,7 @@ var bool bTestParked;                   // TEST: stay parked (mutator sets this)
 var VehicleMonsterPRI MyPRI;            // fake PRI attached during entry (FortInv pattern)
 var int VehicleSpawnTries;             // no fitting spot yet: retries before staying on foot
 var int SeatFillTries;                  // 2026-08-08: seat-fill retry counter (cap ~12)
+var config bool bDebugSeatLog;          // log why a seat rejects a gunner (only on failed entry)
 var int EntryFailTries;                 // failed driver entries into a freshly spawned vehicle (cap 3)
 var bool bWasDriving;                   // was seated in a vehicle at least once (escape safety net)
 //Driver look as names: replicated object refs resolve to None on a client
@@ -618,6 +619,8 @@ function FillSeats()
 		}
 		else
 		{
+			if(bDebugSeatLog && SeatFillTries < 12)
+				Log("VehicleMonster SEAT REJECT: "$W$" vehicle="$MyVehicle$" needsFlip="$(W.VehicleBase != None && W.VehicleBase.NeedsFlip())$" seatTeam="$W.Team$" gunnerTeam="$G.GetTeamNum()$" seatDriver="$W.Driver$" seatHealth="$W.Health$" bNonHuman="$W.bNonHumanControl$" gunnerCtrl="$GC, 'VehicleMonster');
 			if(GC != None)
 				GC.Destroy();
 			G.Destroy();

@@ -873,7 +873,12 @@ function bool FireWeaponAt(Actor A)
 			W = ONSWeaponPawn(Pawn);
 			if(W != None)
 			{
-				W.ChooseFireAt(A);
+				//SEAT GUNNERS: the seat's Gun.Instigator is the main driver,
+				//so BestMode/BotFire read the wrong controller's bFire. Fire
+				//from this controller like ONSTurretController does.
+				bFire = 1;
+				Target = A;
+				W.Fire(0);
 				return true;
 			}
 
@@ -935,6 +940,7 @@ function StopFiring()
 		W = ONSWeaponPawn(Pawn);
 		if(W != None)
 		{
+			bFire = 0;
 			W.VehicleCeaseFire(false);
 			bCanFire = false;
 			return;
