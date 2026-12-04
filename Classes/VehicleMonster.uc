@@ -579,12 +579,11 @@ function FillSeats()
 		G.bCollideWorld = false;
 		G.SetPhysics(PHYS_None);
 
-		//The seat pawn must not be team-locked and must share the gunner's
-		//teamless state (255) for the entry check (ONSWeaponPawn.TryToDrive
-		//rejects when P.GetTeamNum() != Team). After entry it is set to blue
-		//(1) so the turret renders with a real skin.
+		//The seat pawn must not be team-locked. ONSWeaponPawn.TryToDrive
+		//hands any pawn whose team differs from the seat's Team to the
+		//main vehicle's TryToDrive, which refuses while a monster drives
+		//it. So the seat takes the gunner's team for the entry check.
 		W.bTeamLocked = false;
-		W.Team = 255;
 		//bNonHumanControl sticks TRUE forever once any bot has sat in the
 		//seat (bots CAN enter the team-255 unlocked seat) - stock
 		//Vehicle.TryToDrive then refuses our gunner forever (IonTank turret
@@ -607,6 +606,7 @@ function FillSeats()
 			GC.bIsPlayer = true;   // TryToDrive gate (same trick as the driver)
 			GC.PlayerReplicationInfo = MyPRI;   // transient - detached below
 		}
+		W.Team = G.GetTeamNum();
 		if(W.TryToDrive(G))
 		{
 			//Blue team on the seat so its turret renders (SetTeamNum triggers
