@@ -827,6 +827,19 @@ function bool GroundFlatUnder(Vehicle V)
 	return true;
 }
 
+//Deploy anchors the station (PHYS_None) where it stands, so it must have
+//finished falling first. Deploying at spawn height froze it ~420u up.
+function bool StationSettled(Vehicle V)
+{
+	local vector HL, HN;
+	local Actor Hit;
+
+	if ( V == None || Abs(V.Velocity.Z) > 30 )
+		return false;
+	Hit = Trace(HL, HN, V.Location - vect(0,0,1000), V.Location, false);
+	return Hit != None && V.Location.Z - HL.Z < 150;
+}
+
 //Firing entry point used by the combat states. Driving: point the vehicle
 //at the enemy and fire its weapons. Passenger seat (turret): fire the seat
 //weapon (ChooseFireAt exists on both - ONSWeaponPawn extends Vehicle).
@@ -874,7 +887,8 @@ function bool FireWeaponAt(Actor A)
 		//in sight at ANY range. The deploy takes ~6s and anchors the station,
 		//so it must start before the range-gated shot below, not inside it.
 		if(Pawn.IsA('ONSMobileAssaultStation') && Pawn.IsInState('UnDeployed')
-			&& LineOfSightTo(A) && GroundFlatUnder(Vehicle(Pawn)))
+			&& LineOfSightTo(A) && StationSettled(Vehicle(Pawn))
+			&& GroundFlatUnder(Vehicle(Pawn)))
 		{
 			Pawn.AltFire(0);
 			return true;
