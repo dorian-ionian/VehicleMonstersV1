@@ -25,7 +25,7 @@
 // SUBCLASSES must set VehicleClass (the stock vehicle to drive) and
 // MonsterName. ScoringValue is optional (Invasion's default is fine).
 //=============================================================================
-class VehicleMonster extends Monster;
+class VehicleMonster extends Monster config(VehicleMonstersV1);
 
 var() class<ONSVehicle> VehicleClass;   // the stock vehicle this monster drives
 var() string MonsterName;               // display name
