@@ -48,6 +48,8 @@ var float LastRoamMove;     // last time the vehicle moved while roaming
 var float WaterTime;         // seconds a wheeled craft has been submerged
 var config bool bDebugLeviathanLog; // log Leviathan height above ground every 3s
 var float LastLeviLog;
+var float DeployStartTime;      // Level time the Leviathan entered Deploying (0 = not deploying)
+var float DeployWatchdogSecs;   // stock deploy takes ~6.3s; past this it is stuck
 //v18 xBot-inspired driving: bots' native MoveToward RAMPS throttle/steering
 //toward their targets instead of snapping them - raw per-tick snaps are what
 //made our manual driving look jerky/robotic next to xbots.
@@ -333,6 +335,7 @@ function Tick(float DeltaTime)
 	local Actor FloorHit;
 	local vector FloorHL, FloorHN;
 	local float GroundZ;
+	local ONSMobileAssaultStation Station;
 
 	Super.Tick(DeltaTime);
 
@@ -377,6 +380,39 @@ function Tick(float DeltaTime)
 	//vehicle's controller handles movement and void rescue.
 	if ( ONSWeaponPawn(Pawn) != None )
 		return;
+
+	//DEPLOY WATCHDOG: the stock Deploying state finishes through latent
+	//sleep() calls, and on the Leviathan it never gets past Deploying. After
+	//DeployWatchdogSecs, finish the deploy with the same steps the stock
+	//Deploying state ends with.
+	Station = ONSMobileAssaultStation(Pawn);
+	if ( Station != None && Station.IsInState('Deploying') )
+	{
+		if ( DeployStartTime == 0 )
+			DeployStartTime = Level.TimeSeconds;
+		else if ( Level.TimeSeconds - DeployStartTime > DeployWatchdogSecs )
+		{
+			if ( bDebugLeviathanLog )
+				Log("LEVIATHAN_DEPLOY_WATCHDOG forcing Deployed");
+			DeployStartTime = 0;
+			Station.bMovable = False;
+			Station.bStationary = True;
+			Station.SetPhysics(PHYS_None);
+			Station.ServerPhysics = PHYS_None;
+			if ( Station.Weapons.Length > 1 && Station.Weapons[1] != None )
+				Station.Weapons[1].bForceCenterAim = False;
+			Station.SetActiveWeapon(1);
+			Station.bWeaponisFiring = false;
+			Station.TPCamLookat = Station.DeployedTPCamLookat;
+			Station.TPCamWorldOffset = Station.DeployedTPCamWorldOffset;
+			Station.FPCamPos = Station.DeployedFPCamPos;
+			Station.bEnableProximityViewShake = False;
+			Station.bDeployed = True;
+			Station.GotoState('Deployed');
+		}
+	}
+	else
+		DeployStartTime = 0;
 
 	//ANCHORED LEVIATHAN (ForMonsterContr pattern): while the Mobile
 	//Assault Station is deploying/deployed/undeploying it is pinned
@@ -1433,6 +1469,7 @@ DriveLoop:
 
 defaultproperties
 {
+	DeployWatchdogSecs=10.000000
 	FireRange=6000.000000
 	RefireTime=0.800000
 	//bIsPlayer=false (like the reference MonsterDriverController.uc): no
