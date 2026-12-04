@@ -855,6 +855,16 @@ function bool FireWeaponAt(Actor A)
 		else
 			TraceEnd += A.CollisionHeight * 0.5 * vect(0,0,1);
 
+		//MOBILE ASSAULT STATION (Leviathan): deploy as soon as the enemy is
+		//in sight at ANY range. The deploy takes ~6s and anchors the station,
+		//so it must start before the range-gated shot below, not inside it.
+		if(Pawn.IsA('ONSMobileAssaultStation') && Pawn.IsInState('UnDeployed')
+			&& LineOfSightTo(A) && GroundFlatUnder(Vehicle(Pawn)))
+		{
+			Pawn.AltFire(0);
+			return true;
+		}
+
 		if(VSize(A.Location - Pawn.Location) <= FireRange
 			&& LineOfSightTo(A)
 			//BIG-VEHICLE LOS GATE (2026-08-08): LineOfSightTo uses the
@@ -887,20 +897,12 @@ function bool FireWeaponAt(Actor A)
 				return true;
 
 			//MOBILE ASSAULT STATION (Leviathan): the tank cannon only fires
-			//while Deployed (undeployed it uses the rocket pack). Deploy once
-		//when the enemy is in LOS at ANY range (v28, ForMonsterContr -
-		//it has no fire-distance cap, just LOS) - the deploy anim takes
-		//~6.3s and the station is anchored while deploying, so gate on
-		//low speed too (the Tick already stops us within 600u). The
-		//Driving state undeploys it when the enemy is gone (ForMonsterContr
-		//pattern).
-		if(V.IsA('ONSMobileAssaultStation'))
-		{
-			if(V.IsInState('UnDeployed')
-					//hull sinks into slopes ("embedded immediately").
-					&& GroundFlatUnder(V))
-					Pawn.AltFire(0);   // start deploying
-				V.ChooseFireAt(A);
+			//while Deployed (undeployed it uses the rocket pack). The deploy
+			//itself starts above, at any range. Never fire mid-deploy.
+			if(V.IsA('ONSMobileAssaultStation'))
+			{
+				if(!Pawn.IsInState('Deploying') && !Pawn.IsInState('UnDeploying'))
+					V.ChooseFireAt(A);
 				return true;
 			}
 

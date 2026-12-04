@@ -23,7 +23,7 @@ function bool PreventDeath(Pawn Killed, Controller Killer, class<DamageType> dam
 	//SkaarjPack Invasion). InvasionPro and InvasionProMod override
 	//ScoreKill/Killed and handle None killers safely, so monsters there
 	//must be allowed to die to world damage/culling normally.
-	if ( Killer == None && InvasionPro(Level.Game) == None )
+	if ( Killer == None && !Level.Game.IsA('InvasionPro') )
 	{
 		if ( VehicleMonster(Killed) != None )
 			return true;
