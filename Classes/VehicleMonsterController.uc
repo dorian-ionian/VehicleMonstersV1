@@ -47,6 +47,7 @@ var float RoamTimer;        // time the current roam dest was picked
 var float LastRoamMove;     // last time the vehicle moved while roaming
 var float WaterTime;         // seconds a wheeled craft has been submerged
 var config bool bDebugLeviathanLog; // log Leviathan height above ground every 3s
+var config bool bDebugRouteLog;     // log each route recompute and the node classes it uses
 var float LastLeviLog;
 var float DeployStartTime;      // Level time the Leviathan entered Deploying (0 = not deploying)
 var float DeployWatchdogSecs;   // stock deploy takes ~6.3s; past this it is stuck
@@ -1247,6 +1248,8 @@ function bool ComputeRoute(Actor Dest)
 	if ( Pawn != None && !MapHasVehiclePathNodes() )
 	{
 		bRouteValid = ManualRouteWalk(Dest.Location, true, Pawn.bCanFly);
+		if ( bDebugRouteLog )
+			LogRouteChoice("manual", Dest);
 		return bRouteValid;
 	}
 
@@ -1259,11 +1262,27 @@ function bool ComputeRoute(Actor Dest)
 			&& VSize(RouteCache[RouteIndex].Location - Pawn.Location) < 250 )
 			RouteIndex++;
 		bRouteValid = (RouteCache[RouteIndex] != None);
+		if ( bDebugRouteLog )
+			LogRouteChoice("native", Dest);
 		return bRouteValid;
 	}
 
 	bRouteValid = false;
+	if ( bDebugRouteLog )
+		LogRouteChoice("native-fail", Dest);
 	return false;
+}
+
+//Debug only (bDebugRouteLog): one line per route recompute showing which
+//pathfinder ran and the classes of the nodes it returned.
+function LogRouteChoice(string Branch, Actor Dest)
+{
+	local int i;
+	local string S;
+
+	for ( i = 0; i < 16 && RouteCache[i] != None; i++ )
+		S = S $ string(RouteCache[i].Class) $ ",";
+	Log("ROUTE_DBG branch="$Branch$" pawn="$Pawn.Class$" fly="$Pawn.bCanFly$" dest="$Dest$" vehNodes="$MapHasVehiclePathNodes()$" len="$i$" nodes="$S);
 }
 
 //Fallback roam destination when the native FindRandomDest fails (it can
