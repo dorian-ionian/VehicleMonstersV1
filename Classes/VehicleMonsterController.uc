@@ -26,9 +26,7 @@ var bool bRescueSpotValid;  // RescueSpot has been picked
 //2026-08-09 v24: the void-rescue threshold is map-adaptive. The old fixed
 //Z < -5000 fired CONSTANTLY on low-Z ONS maps (ONS-Torlan plays at
 //Z -5000..-8000) - every vehicle got teleport-slammed in a loop and
-//exploded. VoidFloor() = lowest NavigationPoint Z on the map minus 2500.
-var bool bVoidFloorCached;
-var float VoidFloorZ;
+//exploded. VoidFloor() asks the gametype (InvasionProMod.VehicleVoidFloor).
 //Route-following: the native pathfinder fills RouteCache with nodes; we
 //drive toward RouteCache[RouteIndex] and advance as the vehicle reaches
 //each one. This stops tanks/hovercraft from ramming walls when the target
@@ -81,47 +79,27 @@ simulated function bool IsDriving()
 		&& (ONSVehicle(Pawn) != None || ONSWeaponPawn(Pawn) != None));
 }
 
-//Picks a rescue destination for the void rescue. InvasionPro's
-//FindPlayerStart rotates its selection on every call (OldNode-based
-//rating), so we call it repeatedly and keep the first start that is NOT
-//underwater - a vehicle dumped into the ocean would just sink again.
+//Picks a rescue destination for the void and water rescues. The gametype
+//owns the search, so the controller only asks it for a spot.
 function NavigationPoint FindRescueSpot()
 {
-	local NavigationPoint N, Last;
-	local int i;
+	local InvasionProMod IPM;
 
-	for(i = 0; i < 8; i++)
-	{
-		N = Level.Game.FindPlayerStart(Self, 0);
-		if(N == None)
-			break;
-		Last = N;
-		if(N.PhysicsVolume == None || !N.PhysicsVolume.bWaterVolume)
-			return N;
-	}
-	return Last;
+	IPM = InvasionProMod(Level.Game);
+	if ( IPM == None )
+		return None;
+	return IPM.FindVehicleRescueSpot(Self);
 }
 
-//Map-adaptive void floor (2026-08-09 v24): 2500u below the map's LOWEST
-//navigation point. Vehicles can never legitimately drive below the lowest
-//nav point by more than a couple hundred u (nav points sit on terrain), so
-//anything past that is a true fall out of the world - on ANY map. The old
-//fixed -5000 fired on low-Z ONS maps (Torlan plays at -5000..-8000) and
-//teleport-slammed every vehicle in a loop. Initialized at -2500 so normal
-//maps behave like before (floor -5000) while low-Z maps adapt downward.
+//Void floor from the gametype. Without InvasionProMod there is no void rescue.
 function float VoidFloor()
 {
-	local NavigationPoint N;
+	local InvasionProMod IPM;
 
-	if ( bVoidFloorCached )
-		return VoidFloorZ;
-	bVoidFloorCached = true;
-	VoidFloorZ = -2500.0;
-	for ( N = Level.NavigationPointList; N != None; N = N.NextNavigationPoint )
-		if ( N.Location.Z < VoidFloorZ )
-			VoidFloorZ = N.Location.Z;
-	VoidFloorZ -= 2500.0;
-	return VoidFloorZ;
+	IPM = InvasionProMod(Level.Game);
+	if ( IPM == None )
+		return -100000.0;
+	return IPM.VehicleVoidFloor();
 }
 
 //2026-08-09: true when the map has any RoadPathNode/HoverPathNode/
