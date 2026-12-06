@@ -145,7 +145,7 @@ function bool MapHasVehiclePathNodes()
 
 //Vehicle-fit check at a nav point (2026-08-09): ceiling 1.5x the shell's
 //height + 4 cardinal side traces at 1.2x its radius - same idea as
-//VehicleMonster.VehicleFits, but sized to the SHELL we're driving (Pawn
+//InvasionProMod.VehicleFits, but sized to the SHELL we're driving (Pawn
 //IS the vehicle here). Big craft (Leviathan) reject nodes they'd embed in.
 function bool NodeVehicleClear(vector Spot)
 {
@@ -846,7 +846,7 @@ function bool GroundFlatUnder(Vehicle V)
 	//script cylinder - the Leviathan's cylinder is 260 but its hull is 950.
 	R = V.CollisionRadius;
 	H2 = V.CollisionHeight;
-	class'VehicleMonster'.static.VehicleHullSize(V.Class, R, H2);
+	class'InvasionProMod'.static.VehicleHullSize(V.Class, R, H2);
 	Hit = Trace(HL, HN, V.Location - vect(0,0,1000), V.Location, false);
 	if ( Hit == None || HN.Z < 0.5 )
 		return false;
